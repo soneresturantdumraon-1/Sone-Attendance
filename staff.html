@@ -190,7 +190,7 @@ const sumP=(arr,k)=>arr.filter(p=>p.kind===k).reduce((x,p)=>x+p.amt,0);
 const addMonth1=d=>{const p=parse(d);return dstr(new Date(p.y,p.m,p.d))};
 const RATE_DAYS=30; /* daily rate always = salary / 30, same as owner app */
 const dueDate=(s,m)=>shiftM(m||today().slice(0,7),1)+'-01';
-const isHeld=(s,m)=>!s.byDays&&!(s.left&&s.left<=today())&&today()<dueDate(s,m);
+const isHeld=(s,m)=>!(s.left&&s.left<=today())&&today()<dueDate(s,m);
 const durMin=(a,b)=>{if(!a||!b)return 0;const f=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};let d=f(b)-f(a);if(d<0)d+=1440;return d};
 const fmtDur=n=>{const a=Math.floor(n/60),b=n%60;return (a?a+t('hrS')+' ':'')+b+t('minS')};
 const COLORS=['#007aff','#34c759','#ff9500','#af52de','#ff2d55','#5ac8fa','#5856d6','#ff6b35'];
@@ -246,7 +246,7 @@ function monthCalc(s,m){
   const missSoFar=wholeMonth&&!ended&&soFarEnd>=first?missOf(first,soFarEnd):0;
   const onTrack=wholeMonth&&!ended&&soFarEnd>=first&&missSoFar<4&&fd-missSoFar>RATE_DAYS;
   if(perfect){ded=0;absent=0}
-  const base=after?0:s.byDays?Math.floor(dRate*present):perfect?Math.max(s.salary,Math.floor(bonusDays*dRate)):(prorated?Math.min(s.salary,dRate*Math.max(0,ld-jd+1)):s.salary),bonus=perfect?base-s.salary:0,potential=onTrack?Math.max(0,Math.floor((fd-missSoFar)*dRate)-s.salary):0;
+  const base=after?0:s.byDays?Math.round(s.salary*Math.min(present,dim)/dim):perfect?Math.max(s.salary,Math.floor(bonusDays*dRate)):(prorated?Math.min(s.salary,dRate*Math.max(0,ld-jd+1)):s.salary),bonus=perfect?base-s.salary:0,potential=onTrack?Math.max(0,Math.floor((fd-missSoFar)*dRate)-s.salary):0;
   const lateN=at.filter(a=>lateBy(s,a)>0).length,lateDed=(s.lateReal&&s.lateCut>0&&!after)?lateN*Math.floor(s.lateCut):0;
   const net=held||after?0:Math.max(0,base-ded-lateDed),bal=net-taken-settled;
   return{after,at,pays,present,taken,settled,ded:held?0:ded,absent,net,bal,dim,held,due:dueDate(s,m),base,prorated,leaving,byDays:!!s.byDays,freeSun,paidDays:present,leave,perfect,bonus,onTrack,potential,missed,jd,lateN,lateDed};
@@ -294,7 +294,7 @@ const FZK=['net','ded','absent','base','bonus','perfect','prorated','lateN','lat
 const salFor=(s,m)=>{let v=s.salary;(s.sh||[]).forEach(x=>{if(x.from<=m)v=x.sal});return v};
 function monthNet(s,m){
   if(useOld(s,m))return monthNetOld(s,m);
-  const sv=salFor(s,m),c=monthCalc(sv===s.salary?s:Object.assign({},s,{salary:sv}),m),f=s.fz3&&s.fz3[m];
+  const sv=salFor(s,m),c=monthCalc(sv===s.salary?s:Object.assign({},s,{salary:sv}),m),f=s.fz4&&s.fz4[m];
   if(!f||m>=today().slice(0,7))return c;
   const o={};FZK.forEach(k=>{if(f[k]!==undefined)o[k]=f[k]});
   if(o.net<0)o.net=0;o.held=false;o.onTrack=false;o.potential=0;o.daily=Math.floor((f.sal||s.salary)/RATE_DAYS);o.bal=o.net-c.taken-c.settled;
