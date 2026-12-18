@@ -246,7 +246,7 @@ function monthCalc(s,m){
   const missSoFar=wholeMonth&&!ended&&soFarEnd>=first?missOf(first,soFarEnd):0;
   const onTrack=wholeMonth&&!ended&&soFarEnd>=first&&missSoFar<4&&fd-missSoFar>RATE_DAYS;
   if(perfect){ded=0;absent=0}
-  const base=after?0:s.byDays?Math.round(s.salary*Math.min(present,dim)/dim):perfect?Math.max(s.salary,Math.floor(bonusDays*dRate)):(prorated?Math.min(s.salary,dRate*Math.max(0,ld-jd+1)):s.salary),bonus=perfect?base-s.salary:0,potential=onTrack?Math.max(0,Math.floor((fd-missSoFar)*dRate)-s.salary):0;
+  const base=after?0:s.byDays?(present>=dim?s.salary:Math.min(s.salary,Math.floor(dRate*present))):perfect?Math.max(s.salary,Math.floor(bonusDays*dRate)):(prorated?Math.min(s.salary,dRate*Math.max(0,ld-jd+1)):s.salary),bonus=perfect?base-s.salary:0,potential=onTrack?Math.max(0,Math.floor((fd-missSoFar)*dRate)-s.salary):0;
   const lateN=at.filter(a=>lateBy(s,a)>0).length,lateDed=(s.lateReal&&s.lateCut>0&&!after)?lateN*Math.floor(s.lateCut):0;
   const net=held||after?0:Math.max(0,base-ded-lateDed),bal=net-taken-settled;
   return{after,at,pays,present,taken,settled,ded:held?0:ded,absent,net,bal,dim,held,due:dueDate(s,m),base,prorated,leaving,byDays:!!s.byDays,freeSun,paidDays:present,leave,perfect,bonus,onTrack,potential,missed,jd,lateN,lateDed};
